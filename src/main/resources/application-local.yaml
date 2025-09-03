@@ -7,12 +7,12 @@ spring:
     password: ${DB_PASSWORD}
   jpa:
     hibernate:
-      ddl-auto: ${HIBERNATE_DDL_AUTO}
+      ddl-auto: update
     properties:
       hibernate:
-        format_sql: false
-    show-sql: false
-
+        format_sql: true
+    show-sql: true
+    open-in-view: true
 management:
   endpoint:
     shutdown:
@@ -24,6 +24,7 @@ management:
           - health
           - info
           - prometheus
+          - shutdown
   health:
     probes:
       enabled: true

@@ -34,3 +34,5 @@ build/
 
 ###Local files
 .local/
+### Secrets ###
+.env.local

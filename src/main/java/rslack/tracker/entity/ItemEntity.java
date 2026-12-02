@@ -1,37 +1,38 @@
 package rslack.tracker.entity;
 
 
-import com.sun.istack.NotNull;
+import jakarta.persistence.*;
 import lombok.*;
-import rslack.tracker.enums.ItemCategoryEnums;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
-import javax.persistence.*;
 import java.math.BigDecimal;
+import java.util.Date;
 import java.util.UUID;
 
-@Entity
 @Getter
 @Setter
-@NoArgsConstructor
 @AllArgsConstructor
+@NoArgsConstructor
 @Builder
-@Table(name = "items")
+@Entity
+@Table(name = "item", schema = "inventory")
 public class ItemEntity {
-
-    @NotNull
+    @GeneratedValue(strategy = GenerationType.UUID)
     @Id
     UUID id;
 
-    @NotNull
     String name;
 
-    @NotNull
-    String brand;
-
-    @Enumerated(EnumType.STRING)
-    ItemCategoryEnums category;
+    String type;
 
     BigDecimal price;
 
-    String quantity;
+    @CreationTimestamp
+    @Temporal(TemporalType.TIMESTAMP)
+    Date createdAt;
+
+    @UpdateTimestamp
+    @Temporal(TemporalType.TIMESTAMP)
+    Date updatedAt;
 }

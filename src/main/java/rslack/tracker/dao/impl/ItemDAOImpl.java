@@ -1,6 +1,5 @@
 package rslack.tracker.dao.impl;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import rslack.tracker.dao.ItemDAO;
 import rslack.tracker.entity.ItemEntity;
@@ -12,31 +11,34 @@ import java.util.UUID;
 @Service
 public class ItemDAOImpl implements ItemDAO {
 
-    @Autowired
     ItemRepository itemRepository;
 
-    @Override
-    public ItemEntity save(ItemEntity entity) {
-        return itemRepository.save(entity);
+    ItemDAOImpl(ItemRepository itemRepository) {
+        this.itemRepository = itemRepository;
     }
 
     @Override
-    public ItemEntity updateItem(ItemEntity entity) {
-        return itemRepository.save(entity);
+    public ItemEntity save(ItemEntity itemEntity) {
+        return itemRepository.save(itemEntity);
     }
 
     @Override
-    public List<ItemEntity> getAllItems() {
+    public ItemEntity update(ItemEntity itemEntity) {
+        return itemRepository.save(itemEntity);
+    }
+
+    @Override
+    public ItemEntity findById(UUID id) {
+        return itemRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public List<ItemEntity> findAll() {
         return itemRepository.findAll();
     }
 
     @Override
-    public ItemEntity getItemById(String id) {
-        return null;
-    }
-
-    @Override
-    public void deleteItem(UUID id) {
+    public void delete(UUID id) {
         itemRepository.deleteById(id);
     }
 }

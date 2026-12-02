@@ -1,0 +1,59 @@
+# Prerequisites: PostgreSQL + pgAdmin.
+#
+# Start:  docker compose -f docker-compose-db.yaml --env-file .env.local up -d
+# Stop:   docker compose -f docker-compose-db.yaml --env-file .env.local down
+
+name: tracker-db
+
+services:
+  postgres:
+    image: postgres:17.6-alpine
+    container_name: postgres_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_TABLE:?set DB_TABLE in .env.local}
+      POSTGRES_USER: ${DB_USERNAME:?set DB_USERNAME in .env.local}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env.local}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-scripts:/docker-entrypoint-initdb.d:ro
+    networks:
+      - postgres_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # Optional: pgAdmin for database management
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@example.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:?set PGADMIN_PASSWORD in .env.local}
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    networks:
+      - postgres_network
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  # Explicit names keep the existing volumes (created under the old "tracker" project).
+  postgres_data:
+    name: tracker_postgres_data
+  pgadmin_data:
+    name: tracker_pgadmin_data
+
+networks:
+  postgres_network:
+    driver: bridge

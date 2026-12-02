@@ -1,51 +1,28 @@
+# Spring Boot application.
+#
+# Standalone: needs a reachable PostgreSQL, e.g. the one from docker-compose-db.yaml
+# (published on the host at DB_PORT), but does not reference that file.
+#
+# Start:  docker compose up -d --build
+# Stop:   docker compose down
+
+name: tracker
+
 services:
-  postgres:
-    image: postgres:17.6-alpine
-    container_name: postgres_db
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: inventory-tracker:local
+    container_name: inventory_app
     restart: unless-stopped
+    env_file: .env.local
     environment:
-      POSTGRES_DB: ${DB_TABLE:?set DB_TABLE in .env.local}
-      POSTGRES_USER: ${DB_USERNAME:?set DB_USERNAME in .env.local}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env.local}
-      PGDATA: /var/lib/postgresql/data/pgdata
+      # Overrides DB_HOSTNAME=localhost from .env.local: inside a container, localhost is
+      # the container itself, so reach the database through the host's published port.
+      DB_HOSTNAME: host.docker.internal
+      HIBERNATE_DDL_AUTO: update
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
-      - "${DB_PORT:-5432}:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-      - ./init-scripts:/docker-entrypoint-initdb.d:ro
-    networks:
-      - postgres_network
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 30s
-
-  # Optional: pgAdmin for database management
-  pgadmin:
-    image: dpage/pgadmin4:latest
-    container_name: pgadmin
-    restart: unless-stopped
-    environment:
-      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@example.com}
-      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:?set PGADMIN_PASSWORD in .env.local}
-    ports:
-      - "5050:80"
-    volumes:
-      - pgadmin_data:/var/lib/pgadmin
-    networks:
-      - postgres_network
-    depends_on:
-      postgres:
-        condition: service_healthy
-
-volumes:
-  postgres_data:
-    driver: local
-  pgadmin_data:
-    driver: local
-
-networks:
-  postgres_network:
-    driver: bridge
+      - "8080:8080"

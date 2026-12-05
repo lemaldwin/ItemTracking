@@ -28,7 +28,7 @@ public class ItemController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<GetItemResponse> getItem(@RequestParam UUID id) throws Exception {
+    public ResponseEntity<GetItemResponse> getItem(@PathVariable UUID id) throws Exception {
         GetItemResponse response = itemService.getItem(id);
         return new ResponseEntity<>(response , HttpStatus.OK);
     }

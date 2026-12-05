@@ -18,11 +18,15 @@ services:
     restart: unless-stopped
     env_file: .env.local
     environment:
-      # Overrides DB_HOSTNAME=localhost from .env.local: inside a container, localhost is
-      # the container itself, so reach the database through the host's published port.
-      DB_HOSTNAME: host.docker.internal
+      DB_HOSTNAME: postgres
+      DB_PORT: "5432"
       HIBERNATE_DDL_AUTO: update
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
       - "8080:8080"
+    networks: [tracker_net]
+
+networks:
+  tracker_net:
+    external: true

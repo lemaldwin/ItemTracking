@@ -6,7 +6,10 @@ import rslack.tracker.dao.ItemDAO;
 import rslack.tracker.dto.request.AddItemRequest;
 import rslack.tracker.dto.response.AddItemResponse;
 import rslack.tracker.dto.ItemDTO;
+import rslack.tracker.dto.response.GetItemResponse;
 import rslack.tracker.entity.ItemEntity;
+import rslack.tracker.enums.ErrorCodes;
+import rslack.tracker.enums.ProcessCodes;
 import rslack.tracker.service.ItemService;
 
 import java.util.UUID;
@@ -30,7 +33,15 @@ public class ItemServiceImpl implements ItemService {
         ItemEntity savedEntity = itemDAO.save(newEntity);
 
         ItemDTO itemDTO = convertItemEntityToItemDTO(savedEntity);
-        return convertToAddItemResponse(itemDTO);
+        return convertToAddItemResponse(itemDTO, ErrorCodes.SUCCESS, ProcessCodes.ADD_ITEM);
+    }
+
+    @Override
+    public GetItemResponse getItem(UUID id) {
+        log.info("Look for item with id: {}", id);
+        ItemEntity itemEntity = itemDAO.findById(id);
+        ItemDTO itemDTO = convertItemEntityToItemDTO(itemEntity);
+        return buildResponse(itemDTO, ErrorCodes.SUCCESS, ProcessCodes.GET_ITEM);
     }
 
     private ItemDTO convertItemEntityToItemDTO(ItemEntity savedEntity) {
@@ -50,12 +61,22 @@ public class ItemServiceImpl implements ItemService {
                 .build();
     }
 
-    private AddItemResponse convertToAddItemResponse(ItemDTO itemDTO) {
+    private AddItemResponse convertToAddItemResponse(ItemDTO itemDTO, ErrorCodes errorCode, ProcessCodes process) {
         return AddItemResponse.builder()
-                .message("Added item successfully")
-                .code("IT-00")
+                .message(errorCode.getMessage())
+                .code("IT-"+process.getCode()+errorCode.getCode())
                 .traceId(UUID.randomUUID().toString())
-                .status("SUCCESS")
+                .status(errorCode.toString())
+                .item(itemDTO)
+                .build();
+    }
+
+    private GetItemResponse buildResponse(ItemDTO itemDTO, ErrorCodes errorCode, ProcessCodes process) {
+        return GetItemResponse.builder()
+                .message(errorCode.getMessage())
+                .code("IT-"+process.getCode()+errorCode.getCode())
+                .traceId(UUID.randomUUID().toString())
+                .status(errorCode.getStatus())
                 .item(itemDTO)
                 .build();
     }

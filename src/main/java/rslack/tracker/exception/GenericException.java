@@ -35,28 +35,4 @@ public class GenericException extends Exception {
         this.message = message;
         this.exception = ex;
     }
-
-    public GenericException(ResultCodes result, ProcessCodes process) {
-        super();
-        this.result = result;
-        this.process = process;
-        this.message = result.getMessage();
-        this.exception = null;
-    }
-
-    public GenericException(ResultCodes result, ProcessCodes process, String message) {
-        super();
-        this.result = result;
-        this.process = process;
-        this.message = message;
-        this.exception = null;
-    }
-
-    public GenericException(ResultCodes result, ProcessCodes process, String message, Exception ex) {
-        super();
-        this.result = result;
-        this.process = process;
-        this.message = message;
-        this.exception = ex;
-    }
 }

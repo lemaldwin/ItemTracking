@@ -1,5 +1,8 @@
 package rslack.tracker.enums;
 
+import lombok.Getter;
+
+@Getter
 public enum ProcessCodes {
     ADD_ITEM ("01"),
     UPDATE_ITEM("02"),
@@ -13,7 +16,4 @@ public enum ProcessCodes {
         this.code = code;
     }
 
-    public String getCode() {
-        return code;
-    }
 }

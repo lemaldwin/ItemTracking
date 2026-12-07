@@ -1,5 +1,8 @@
 package rslack.tracker.enums;
 
+import lombok.Getter;
+
+@Getter
 public enum ResultCodes {
     SUCCESS("00","SUCCESS","Request processed successfully"),
     DRY_RUN("01","SUCCESS","Request processed successfully"),
@@ -19,15 +22,4 @@ public enum ResultCodes {
         this.message = message;
     }
 
-    public String getCode() {
-        return code;
-    }
-
-    public String getStatus() {
-        return status;
-    }
-
-    public String getMessage() {
-        return message;
-    }
 }

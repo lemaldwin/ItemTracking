@@ -5,6 +5,7 @@ COPY mvnw ./
 COPY .mvn .mvn
 RUN ./mvnw dependency:go-offline -B
 COPY src ./src
+COPY .git ./.git
 RUN ./mvnw clean package -DskipTests -B
 
 FROM gcr.io/distroless/java25-debian13:nonroot AS runtime

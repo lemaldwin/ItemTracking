@@ -1,6 +1,6 @@
 package rslack.tracker.enums;
 
-public enum ErrorCodes {
+public enum ResultCodes {
     SUCCESS("00","SUCCESS","Request processed successfully"),
     DRY_RUN("01","SUCCESS","Request processed successfully"),
     DB_CONNECTION_ISSUE("11","FAILED","Failed to process request"),
@@ -13,7 +13,7 @@ public enum ErrorCodes {
     private final String status;
     private final String message;
 
-    ErrorCodes(String code, String status, String message) {
+    ResultCodes(String code, String status, String message) {
         this.code = code;
         this.status = status;
         this.message = message;

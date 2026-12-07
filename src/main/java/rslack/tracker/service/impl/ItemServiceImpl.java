@@ -7,6 +7,10 @@ import rslack.tracker.dao.ItemDAO;
 import rslack.tracker.dto.ItemDTO;
 import rslack.tracker.dto.request.AddItemRequest;
 import rslack.tracker.entity.ItemEntity;
+import rslack.tracker.enums.ProcessCodes;
+import rslack.tracker.enums.ResultCodes;
+import rslack.tracker.exception.GenericException;
+import rslack.tracker.exception.ItemNotFoundException;
 import rslack.tracker.service.ItemService;
 
 import java.util.UUID;
@@ -33,10 +37,15 @@ public class ItemServiceImpl implements ItemService {
     }
 
     @Override
-    public ItemDTO getItem(UUID id) {
+    public ItemDTO getItem(UUID id) throws ItemNotFoundException, GenericException {
         log.info("Look for item with id: {}", id);
         ItemEntity itemEntity = itemDAO.findById(id);
 
+        if (ObjectUtils.isEmpty(itemEntity)) {
+            String message =  "Item not found";
+            log.warn(message);
+            throw new ItemNotFoundException(ResultCodes.SUCCESS, ProcessCodes.GET_ITEM, message);
+        }
         return convertItemEntityToItemDTO(itemEntity);
     }
 

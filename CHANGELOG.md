@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0]
+### Added
+- Add Exceptions and ControllerAdvice
+
+### Changed
+- Modify response building
+
 ## [0.1.2]
 ### Added
 - Implementation of traceIds

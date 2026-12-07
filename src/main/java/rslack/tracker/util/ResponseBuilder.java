@@ -13,4 +13,12 @@ public class ResponseBuilder {
                 resultCode.getMessage(),
                 data);
     }
+
+    public static <T> ApiResponse<T> buildResponse(T data, ResultCodes resultCode, ProcessCodes process, String message) {
+        return new ApiResponse<>(resultCode.getStatus(),
+                MDC.get("traceId"),
+                "IT-"+process.getCode()+resultCode.getCode(),
+                message,
+                data);
+    }
 }

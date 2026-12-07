@@ -9,6 +9,8 @@ import rslack.tracker.dto.request.AddItemRequest;
 import rslack.tracker.dto.response.ApiResponse;
 import rslack.tracker.enums.ProcessCodes;
 import rslack.tracker.enums.ResultCodes;
+import rslack.tracker.exception.GenericException;
+import rslack.tracker.exception.ItemNotFoundException;
 import rslack.tracker.service.ItemService;
 
 import java.util.UUID;
@@ -33,7 +35,7 @@ public class ItemController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<?>> getItem(@PathVariable UUID id) throws Exception {
+    public ResponseEntity<ApiResponse<?>> getItem(@PathVariable UUID id) throws ItemNotFoundException, GenericException {
         ItemDTO item = itemService.getItem(id);
         ApiResponse<ItemDTO> response = buildResponse(item, ResultCodes.SUCCESS, ProcessCodes.GET_ITEM);
         return new ResponseEntity<>(response , HttpStatus.OK);

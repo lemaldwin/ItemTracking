@@ -1,6 +1,7 @@
 package rslack.tracker.controller;
 
 
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -30,7 +31,7 @@ public class ItemController {
     }
 
     @PostMapping("/add")
-    public ResponseEntity<ApiResponse<?>> addItem(@RequestBody AddItemRequest request) throws Exception {
+    public ResponseEntity<ApiResponse<?>> addItem(@Valid @RequestBody AddItemRequest request) throws Exception {
         ItemDTO addedItem = itemService.addItem(request);
         ApiResponse<ItemDTO> response = buildResponse(addedItem, ResultCodes.SUCCESS, ProcessCodes.ADD_ITEM);
         return new ResponseEntity<>(response , HttpStatus.OK);

@@ -89,9 +89,9 @@ public class ItemServiceImpl implements ItemService {
 
     private ItemEntity convertAddItemRequestToItemEntity(AddItemRequest request) {
         return ItemEntity.builder()
-                .name(request.getName())
-                .type(request.getType())
-                .price(request.getPrice())
+                .name(request.name())
+                .type(request.type())
+                .price(request.price())
                 .build();
     }
 }

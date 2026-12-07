@@ -2,6 +2,7 @@ package rslack.tracker.service.impl;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.ObjectUtils;
 import rslack.tracker.dao.ItemDAO;
 import rslack.tracker.dto.ItemDTO;
@@ -26,7 +27,8 @@ public class ItemServiceImpl implements ItemService {
     }
 
     @Override
-    public ItemDTO addItem(AddItemRequest request) {
+    @Transactional(rollbackFor = {Exception.class, GenericException.class})
+    public ItemDTO addItem(AddItemRequest request) throws GenericException {
         log.info("add new item");
 
         // save the item to db

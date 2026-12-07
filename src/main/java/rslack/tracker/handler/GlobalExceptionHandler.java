@@ -28,8 +28,8 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(ItemNotFoundException.class)
-    public ResponseEntity<ApiResponse<Void>> handleItemNotFound(ItemNotFoundException itemNotFoundException) {
-        ApiResponse<Void> response = buildResponse(null, itemNotFoundException.getResult(), itemNotFoundException.getProcess(), itemNotFoundException.getMessage());
+    public ResponseEntity<ApiResponse<Void>> handleItemNotFound(ItemNotFoundException ex) {
+        ApiResponse<Void> response = buildResponse(null, ex.getResult(), ex.getProcess(), ex.getMessage());
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 

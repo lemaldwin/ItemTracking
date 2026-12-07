@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import rslack.tracker.dto.ItemDTO;
 import rslack.tracker.dto.request.AddItemRequest;
+import rslack.tracker.dto.request.GetAllItemRequest;
 import rslack.tracker.dto.response.ApiResponse;
 import rslack.tracker.enums.ProcessCodes;
 import rslack.tracker.enums.ResultCodes;
@@ -13,6 +14,7 @@ import rslack.tracker.exception.GenericException;
 import rslack.tracker.exception.ItemNotFoundException;
 import rslack.tracker.service.ItemService;
 
+import java.util.List;
 import java.util.UUID;
 
 import static rslack.tracker.util.ResponseBuilder.buildResponse;
@@ -40,4 +42,12 @@ public class ItemController {
         ApiResponse<ItemDTO> response = buildResponse(item, ResultCodes.SUCCESS, ProcessCodes.GET_ITEM);
         return new ResponseEntity<>(response , HttpStatus.OK);
     }
+
+    @GetMapping("/all")
+    public ResponseEntity<ApiResponse<?>> getItem(@RequestBody(required = false) GetAllItemRequest request) throws GenericException {
+        List<ItemDTO> item = itemService.getAllItem(request);
+        ApiResponse<List<ItemDTO>> response = buildResponse(item, ResultCodes.SUCCESS, ProcessCodes.GET_ITEM);
+        return new ResponseEntity<>(response , HttpStatus.OK);
+    }
+
 }

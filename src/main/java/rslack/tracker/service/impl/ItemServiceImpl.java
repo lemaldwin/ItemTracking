@@ -53,7 +53,7 @@ public class ItemServiceImpl implements ItemService {
 
     private ItemDTO convertItemEntityToItemDTO(ItemEntity savedEntity) {
         if (ObjectUtils.isEmpty(savedEntity)) {
-            log.warn("Item not available");
+            log.warn("Cannot identify item.");
             return null;
         }
 

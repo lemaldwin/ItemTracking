@@ -1,6 +1,7 @@
 package rslack.tracker.service.impl;
 
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 import org.springframework.stereotype.Service;
 import rslack.tracker.dao.ItemDAO;
 import rslack.tracker.dto.request.AddItemRequest;
@@ -65,7 +66,7 @@ public class ItemServiceImpl implements ItemService {
         return AddItemResponse.builder()
                 .message(errorCode.getMessage())
                 .code("IT-"+process.getCode()+errorCode.getCode())
-                .traceId(UUID.randomUUID().toString())
+                .traceId(MDC.get("traceId"))
                 .status(errorCode.toString())
                 .item(itemDTO)
                 .build();
@@ -75,7 +76,7 @@ public class ItemServiceImpl implements ItemService {
         return GetItemResponse.builder()
                 .message(errorCode.getMessage())
                 .code("IT-"+process.getCode()+errorCode.getCode())
-                .traceId(UUID.randomUUID().toString())
+                .traceId(MDC.get("traceId"))
                 .status(errorCode.getStatus())
                 .item(itemDTO)
                 .build();

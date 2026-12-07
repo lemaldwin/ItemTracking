@@ -13,6 +13,10 @@ spring:
         format_sql: false
     show-sql: false
 management:
+  otlp:
+    metrics:
+      export:
+        enabled: false
   endpoints:
     web:
       exposure:

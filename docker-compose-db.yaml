@@ -19,7 +19,6 @@ services:
       - "${DB_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./init-scripts:/docker-entrypoint-initdb.d:ro
     networks:
       - postgres_network
     healthcheck:
@@ -28,6 +27,9 @@ services:
       timeout: 5s
       retries: 5
       start_period: 30s
+    configs:
+      - source: create_inventory_schema
+        target: /docker-entrypoint-initdb.d/01-create-inventory-schema.sql
 
   # Optional: pgAdmin for database management
   pgadmin:
@@ -48,7 +50,6 @@ services:
         condition: service_healthy
 
 volumes:
-  # Explicit names keep the existing volumes (created under the old "tracker" project).
   postgres_data:
     name: tracker_postgres_data
   pgadmin_data:
@@ -58,3 +59,8 @@ networks:
   postgres_network:
     driver: bridge
     name: tracker_net
+
+configs:
+  create_inventory_schema:
+    content: |
+      CREATE SCHEMA IF NOT EXISTS inventory AUTHORIZATION CURRENT_USER;

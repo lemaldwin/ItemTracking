@@ -1,10 +1,9 @@
 package rslack.tracker;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
+import rslack.tracker.helper.IntegrationTestHelper;
 
-@SpringBootTest
-class InventoryApplicationTests {
+class InventoryApplicationTests extends IntegrationTestHelper {
 
 	@Test
 	void contextLoads() {

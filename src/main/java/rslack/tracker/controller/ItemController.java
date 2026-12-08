@@ -46,11 +46,11 @@ public class ItemController {
         return new ResponseEntity<>(response , HttpStatus.OK);
     }
 
-    @ProcessCode(ProcessCodes.GET_ITEM)
+    @ProcessCode(ProcessCodes.GET_ALL_ITEM)
     @GetMapping("/all")
     public ResponseEntity<ApiResponse<?>> getItem(@RequestBody(required = false) GetAllItemRequest request) throws GenericException {
         List<ItemDTO> item = itemService.getAllItem(request);
-        ApiResponse<List<ItemDTO>> response = buildResponse(item, ResultCodes.SUCCESS, ProcessCodes.GET_ITEM);
+        ApiResponse<List<ItemDTO>> response = buildResponse(item, ResultCodes.SUCCESS, ProcessCodes.GET_ALL_ITEM);
         return new ResponseEntity<>(response , HttpStatus.OK);
     }
 

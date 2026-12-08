@@ -3,6 +3,7 @@ WORKDIR /app
 COPY pom.xml ./
 COPY mvnw ./
 COPY .mvn .mvn
+COPY --chmod=755 mvnw ./
 RUN ./mvnw dependency:go-offline -B
 COPY src ./src
 COPY .git ./.git

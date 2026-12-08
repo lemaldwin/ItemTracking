@@ -8,7 +8,6 @@ import org.springframework.web.bind.annotation.*;
 import rslack.tracker.annotation.ProcessCode;
 import rslack.tracker.dto.ItemDTO;
 import rslack.tracker.dto.request.AddItemRequest;
-import rslack.tracker.dto.request.GetAllItemRequest;
 import rslack.tracker.dto.response.ApiResponse;
 import rslack.tracker.enums.ProcessCodes;
 import rslack.tracker.enums.ResultCodes;
@@ -48,8 +47,8 @@ public class ItemController {
 
     @ProcessCode(ProcessCodes.GET_ALL_ITEM)
     @GetMapping("/all")
-    public ResponseEntity<ApiResponse<?>> getItem(@RequestBody(required = false) GetAllItemRequest request) throws GenericException {
-        List<ItemDTO> item = itemService.getAllItem(request);
+    public ResponseEntity<ApiResponse<?>> getItem() throws GenericException {
+        List<ItemDTO> item = itemService.getAllItem();
         ApiResponse<List<ItemDTO>> response = buildResponse(item, ResultCodes.SUCCESS, ProcessCodes.GET_ALL_ITEM);
         return new ResponseEntity<>(response , HttpStatus.OK);
     }

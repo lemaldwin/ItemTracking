@@ -120,7 +120,7 @@ class ItemServiceImplTest {
         when(itemDAO.findAll()).thenReturn(itemEntityList);
 
         //Act
-        List<ItemDTO> actualItemDTOList = itemService.getAllItem(null);
+        List<ItemDTO> actualItemDTOList = itemService.getAllItem();
 
         //Assert
         assertEquals(expectedItemDTOList.size(), actualItemDTOList.size());

@@ -7,7 +7,6 @@ import org.springframework.util.ObjectUtils;
 import rslack.tracker.dao.ItemDAO;
 import rslack.tracker.dto.ItemDTO;
 import rslack.tracker.dto.request.AddItemRequest;
-import rslack.tracker.dto.request.GetAllItemRequest;
 import rslack.tracker.entity.ItemEntity;
 import rslack.tracker.exception.GenericException;
 import rslack.tracker.exception.ItemNotFoundException;
@@ -53,7 +52,7 @@ public class ItemServiceImpl implements ItemService {
     }
 
     @Override
-    public List<ItemDTO> getAllItem(GetAllItemRequest request) throws GenericException {
+    public List<ItemDTO> getAllItem() throws GenericException {
         log.info("Extracting all items");
         List<ItemEntity> itemEntityList = itemDAO.findAll();
 

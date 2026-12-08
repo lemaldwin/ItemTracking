@@ -1,12 +1,14 @@
 package rslack.tracker.service;
 
+import rslack.tracker.dto.ItemDTO;
 import rslack.tracker.dto.request.AddItemRequest;
-import rslack.tracker.dto.response.AddItemResponse;
-import rslack.tracker.dto.response.GetItemResponse;
+import rslack.tracker.exception.GenericException;
 
+import java.util.List;
 import java.util.UUID;
 
 public interface ItemService {
-    AddItemResponse addItem (AddItemRequest request);
-    GetItemResponse getItem(UUID id);
+    ItemDTO addItem (AddItemRequest request) throws GenericException;
+    ItemDTO getItem(UUID id) throws GenericException;
+    List<ItemDTO> getAllItem() throws GenericException;
 }

@@ -1,18 +1,19 @@
 package rslack.tracker.service.impl;
 
 import lombok.extern.slf4j.Slf4j;
-import org.slf4j.MDC;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.ObjectUtils;
 import rslack.tracker.dao.ItemDAO;
-import rslack.tracker.dto.request.AddItemRequest;
-import rslack.tracker.dto.response.AddItemResponse;
 import rslack.tracker.dto.ItemDTO;
-import rslack.tracker.dto.response.GetItemResponse;
+import rslack.tracker.dto.request.AddItemRequest;
 import rslack.tracker.entity.ItemEntity;
-import rslack.tracker.enums.ErrorCodes;
-import rslack.tracker.enums.ProcessCodes;
+import rslack.tracker.exception.GenericException;
+import rslack.tracker.exception.ItemNotFoundException;
 import rslack.tracker.service.ItemService;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -26,26 +27,55 @@ public class ItemServiceImpl implements ItemService {
     }
 
     @Override
-    public AddItemResponse addItem(AddItemRequest request) {
+    @Transactional(rollbackFor = {Exception.class, GenericException.class})
+    public ItemDTO addItem(AddItemRequest request) throws GenericException {
         log.info("add new item");
 
         // save the item to db
-        ItemEntity newEntity = convertRequestToItemEntity(request);
+        ItemEntity newEntity = convertAddItemRequestToItemEntity(request);
         ItemEntity savedEntity = itemDAO.save(newEntity);
 
-        ItemDTO itemDTO = convertItemEntityToItemDTO(savedEntity);
-        return convertToAddItemResponse(itemDTO, ErrorCodes.SUCCESS, ProcessCodes.ADD_ITEM);
+        return convertItemEntityToItemDTO(savedEntity);
     }
 
     @Override
-    public GetItemResponse getItem(UUID id) {
+    public ItemDTO getItem(UUID id) throws GenericException {
         log.info("Look for item with id: {}", id);
         ItemEntity itemEntity = itemDAO.findById(id);
-        ItemDTO itemDTO = convertItemEntityToItemDTO(itemEntity);
-        return buildResponse(itemDTO, ErrorCodes.SUCCESS, ProcessCodes.GET_ITEM);
+
+        if (ObjectUtils.isEmpty(itemEntity)) {
+            String message =  "Item not found";
+            log.warn(message);
+            throw new ItemNotFoundException(message);
+        }
+        return convertItemEntityToItemDTO(itemEntity);
+    }
+
+    @Override
+    public List<ItemDTO> getAllItem() throws GenericException {
+        log.info("Extracting all items");
+        List<ItemEntity> itemEntityList = itemDAO.findAll();
+
+        return convertItemEntityListToItemDTOList(itemEntityList);
+    }
+
+    private List<ItemDTO> convertItemEntityListToItemDTOList(List<ItemEntity> itemEntityList) {
+        List<ItemDTO> itemDTOList = new ArrayList<>();
+        for( ItemEntity item : itemEntityList) {
+            ItemDTO itemDTO = convertItemEntityToItemDTO(item);
+            if (itemDTO != null) {
+                itemDTOList.add(convertItemEntityToItemDTO(item));
+            }
+        }
+        return itemDTOList;
     }
 
     private ItemDTO convertItemEntityToItemDTO(ItemEntity savedEntity) {
+        if (ObjectUtils.isEmpty(savedEntity)) {
+            log.warn("Cannot identify item.");
+            return null;
+        }
+
         return ItemDTO.builder()
                 .id(savedEntity.getId())
                 .name(savedEntity.getName())
@@ -54,31 +84,11 @@ public class ItemServiceImpl implements ItemService {
                 .build();
     }
 
-    private ItemEntity convertRequestToItemEntity(AddItemRequest request) {
+    private ItemEntity convertAddItemRequestToItemEntity(AddItemRequest request) {
         return ItemEntity.builder()
-                .name(request.getName())
-                .type(request.getType())
-                .price(request.getPrice())
-                .build();
-    }
-
-    private AddItemResponse convertToAddItemResponse(ItemDTO itemDTO, ErrorCodes errorCode, ProcessCodes process) {
-        return AddItemResponse.builder()
-                .message(errorCode.getMessage())
-                .code("IT-"+process.getCode()+errorCode.getCode())
-                .traceId(MDC.get("traceId"))
-                .status(errorCode.toString())
-                .item(itemDTO)
-                .build();
-    }
-
-    private GetItemResponse buildResponse(ItemDTO itemDTO, ErrorCodes errorCode, ProcessCodes process) {
-        return GetItemResponse.builder()
-                .message(errorCode.getMessage())
-                .code("IT-"+process.getCode()+errorCode.getCode())
-                .traceId(MDC.get("traceId"))
-                .status(errorCode.getStatus())
-                .item(itemDTO)
+                .name(request.name())
+                .type(request.type())
+                .price(request.price())
                 .build();
     }
 }
